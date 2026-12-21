@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>タイルバトル</title>
+<!-- スマホで画面いっぱいに表示し、拡大縮小とスクロールを止める。ホーム画面に追加するとアドレスバーも消える。 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="タイルバトル">
+<meta name="theme-color" content="#0b0d14">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:,">
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #0b0d14; color: #e8ecf8;
+    overflow: hidden;
+    /* 下スワイプの引き更新・端のスワイプ戻り・ダブルタップ拡大を止める */
+    overscroll-behavior: none; touch-action: none;
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+  #game { position: fixed; left: 0; top: 0; width: 100%; height: 100%; }
+  #unity-canvas { display: block; width: 100%; height: 100%; background: #0b0d14; touch-action: none; outline: none; }
+  #loading {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 22px; background: #0b0d14;
+  }
+  #loading h1 { margin: 0; font-size: 30px; letter-spacing: .12em; font-weight: 800; }
+  #bar { width: min(64vw, 320px); height: 8px; border-radius: 4px; background: #232842; overflow: hidden; }
+  #bar-fill { width: 0; height: 100%; background: #6aa7ff; transition: width .15s linear; }
+  #hint { font-size: 13px; opacity: .6; }
+  #error {
+    position: absolute; left: 12px; right: 12px; bottom: 12px; display: none;
+    padding: 12px 14px; border-radius: 8px; background: #7a1f2b; font-size: 13px; line-height: 1.5;
+    -webkit-user-select: text; user-select: text; word-break: break-all;
+  }
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading">
+    <h1>タイルバトル</h1>
+    <div id="bar"><div id="bar-fill"></div></div>
+    <div id="hint">読み込み中…（初回だけ少し時間がかかります）</div>
+  </div>
+  <div id="error"></div>
+</div>
+<script>
+  var game = document.getElementById("game");
+  var canvas = document.getElementById("unity-canvas");
+  var loading = document.getElementById("loading");
+  var barFill = document.getElementById("bar-fill");
+  var errorBox = document.getElementById("error");
+
+  function showError(message) {
+    errorBox.style.display = "block";
+    errorBox.textContent = String(message);
+  }
+
+  // アドレスバーの出し入れで高さが変わるので、見えている領域にぴったり合わせる。
+  function fit() {
+    game.style.width = window.innerWidth + "px";
+    game.style.height = window.innerHeight + "px";
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  window.addEventListener("orientationchange", fit);
+
+  // スワイプでページが動く・拡大される・選択メニューが出るのを防ぐ（Unity 側の入力には影響しない）。
+  var stop = function (e) { e.preventDefault(); };
+  document.addEventListener("touchmove", stop, { passive: false });
+  document.addEventListener("gesturestart", stop);
+  document.addEventListener("gesturechange", stop);
+  document.addEventListener("contextmenu", stop);
+  document.addEventListener("dblclick", stop);
+
+  var config = {
+    arguments: [],
+    dataUrl: "Build/bce1e16c2c0f06d33962e1bab03d5b9d.data",
+    frameworkUrl: "Build/283348e608d90fb8eb6dc2bd47bf8640.framework.js",
+    codeUrl: "Build/a12ed78f49884d5c6bb1d95a346260d9.wasm",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "タイルバトル",
+    productVersion: "1.0",
+    // ドット絵と文字をくっきり出す。3倍密度の端末でも2倍までに抑えて負荷を下げる。
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    showBanner: function (msg, type) { if (type === "error") showError(msg); }
+  };
+
+  var script = document.createElement("script");
+  script.src = "Build/5f1e2343a5bb3cea4dd1abc813ce74dd.loader.js";
+  script.onload = function () {
+    createUnityInstance(canvas, config, function (progress) {
+      barFill.style.width = Math.round(progress * 100) + "%";
+    }).then(function () {
+      loading.style.display = "none";
+    }).catch(function (message) {
+      showError(message);
+    });
+  };
+  script.onerror = function () { showError("ゲームの読み込みに失敗しました。ページを開き直してください。"); };
+  document.body.appendChild(script);
+</script>
+</body>
+</html>
