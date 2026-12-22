@@ -25,14 +25,50 @@
   }
   #game { position: fixed; left: 0; top: 0; width: 100%; height: 100%; }
   #unity-canvas { display: block; width: 100%; height: 100%; background: #0b0d14; touch-action: none; outline: none; }
+  /* ロード画面。回る円は CSS アニメーションなので、Unity の準備で画面が重い間も回り続けやすい。 */
   #loading {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 22px; background: #0b0d14;
+    position: absolute; inset: 0; box-sizing: border-box; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: max(28px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+    background-color: #0b0d14;
+    background-image:
+      linear-gradient(rgba(106,167,255,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(106,167,255,.07) 1px, transparent 1px);
+    background-size: 56px 56px; background-position: center;
+    transition: opacity .35s ease;
   }
-  #loading h1 { margin: 0; font-size: 30px; letter-spacing: .12em; font-weight: 800; }
-  #bar { width: min(64vw, 320px); height: 8px; border-radius: 4px; background: #232842; overflow: hidden; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #title { text-align: center; }
+  #title h1 { margin: 0; font-size: 34px; letter-spacing: .12em; font-weight: 800; color: #f5c982; text-shadow: 0 3px 0 rgba(0,0,0,.5); }
+  #title p { margin: 8px 0 0; font-size: 13px; opacity: .65; letter-spacing: .08em; }
+  #center { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  #spinner { position: relative; width: 128px; height: 128px; }
+  .ring { position: absolute; border-radius: 50%; box-sizing: border-box; will-change: transform; }
+  #ring-outer { inset: 0; border: 9px solid #1d2740; border-top-color: #f5c982; border-right-color: #f5c982; animation: spin 1.1s linear infinite; }
+  #ring-inner { inset: 17px; border: 5px solid transparent; border-bottom-color: #6aa7ff; border-left-color: #6aa7ff; animation: spin .8s linear infinite reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #percent { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; }
+  #status { font-size: 14px; }
+  #bar { width: min(64vw, 280px); height: 6px; border-radius: 3px; background: #1d2740; overflow: hidden; }
   #bar-fill { width: 0; height: 100%; background: #6aa7ff; transition: width .15s linear; }
-  #hint { font-size: 13px; opacity: .6; }
+  #bottom { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #tip {
+    width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 14px;
+    min-height: 118px; padding: 14px 16px; border-radius: 12px;
+    background: #15233a; border: 3px solid #f5c982; cursor: pointer;
+  }
+  #owl { width: 60px; height: 72px; flex: none; image-rendering: pixelated; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+  #tip-head { font-size: 12px; font-weight: 800; color: #f5c982; letter-spacing: .06em; margin-bottom: 6px; }
+  #tip-text { font-size: 14px; line-height: 1.65; transition: opacity .25s ease; }
+  #tip-text.fade { opacity: 0; }
+  #hint { font-size: 12px; opacity: .55; text-align: center; }
+  #loading.failed .ring { animation-play-state: paused; }
+  @media (max-height: 560px) {
+    #title h1 { font-size: 26px; } #title p { display: none; }
+    #spinner { width: 92px; height: 92px; } #ring-inner { inset: 13px; } #percent { font-size: 18px; }
+    #tip { min-height: 92px; padding: 8px 12px; } #owl { width: 45px; height: 54px; }
+  }
   #error {
     position: absolute; left: 12px; right: 12px; bottom: 12px; display: none;
     padding: 12px 14px; border-radius: 8px; background: #7a1f2b; font-size: 13px; line-height: 1.5;
@@ -44,9 +80,29 @@
 <div id="game">
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="loading">
-    <h1>タイルバトル</h1>
-    <div id="bar"><div id="bar-fill"></div></div>
-    <div id="hint">読み込み中…（初回だけ少し時間がかかります）</div>
+    <div id="title">
+      <h1>タイルバトル</h1>
+      <p>避けて、近づいて、斬る！</p>
+    </div>
+    <div id="center">
+      <div id="spinner">
+        <div class="ring" id="ring-outer"></div>
+        <div class="ring" id="ring-inner"></div>
+        <div id="percent">0%</div>
+      </div>
+      <div id="status">読み込み中…</div>
+      <div id="bar"><div id="bar-fill"></div></div>
+    </div>
+    <div id="bottom">
+      <div id="tip">
+        <img id="owl" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAkCAYAAACe0YppAAACQ0lEQVR4nMVXvUoDQRDeDdeZWhQkNhIuYKEptE1nZ3GChb6AbyCEYKESsLbJC2gheIWdXVotzhQBQ7ASKysLbWxO5syck7n9uzXiB8ftz+x8Mzuzs3dSeKC+tJZie/wykD46Ah/C+aj9Mxh3Ux8DpDchw2vcFWUMkL8l1BlgM0LOitBkhMoA+ReEFLf7I7G+ExcMCGzb5WtErmM/Us4HfCBqfRPF/W7BCB+cnIfi4TrKvdYS6wyAxS5AAlzvfY6jVjsj37oInYhdSAGFbIMEowvR47LgOh6uIzG3eWROLrpgOLwqjK+u7k6FwiaDYfq4O06RXOkxtlUKqWJXGZofSOxUq1fC7bz9NLopLQMJx7daCfD6822cPbWFMEVAGx4Yd5FBORVHwWOV4PJiw2ioTQZ08rJZEf+ECu3otmUWqDPdkk5shHtZ+350OZWxPHEwWxEgp0oulKN6ccsDToqCSE4VUSS9qmgevOfG6bKd6xVCZPE2xph7RgGkJhnTWoDk3lJQrymSu55obh5kbwC0VTDpDYQFWPY6Z7XCHJKjAYDTw2enGl+xEetIOaFJ1psY8PyYaN98bCbEnYkHtUYzUwxv3udzLl5XnE2ckOn6fM5KPH4ZSFX2wpjLl4QOsFand2w7x38ZY6krmdRbjBmNI+/TNh4pPFbakgmYDOQ/YHG/O/Xt5RNjIOV6BfdYBfrh53o+aQEp/e+kus7AABs5kGLFsv01yrL3qMoASkjxa4+TXjXv462kApebyVZTqBS6yiG+AOLVma4H+kktAAAAAElFTkSuQmCC">
+        <div>
+          <div id="tip-head">フク先生のひとことTips</div>
+          <div id="tip-text"></div>
+        </div>
+      </div>
+      <div id="hint">タップで次のTips ／ 初回だけ少し時間がかかります（Wi-Fiがおすすめ）</div>
+    </div>
   </div>
   <div id="error"></div>
 </div>
@@ -60,7 +116,40 @@
   function showError(message) {
     errorBox.style.display = "block";
     errorBox.textContent = String(message);
+    loading.classList.add("failed");
+    document.getElementById("status").textContent = "読み込みに失敗しました";
   }
+
+  // ロード中の Tips。足したり直したりするときは、この並びを書き換える。
+  var tips = [
+    "赤いマスは攻撃の予兆。光っている間に、安全なマスへ逃げましょう。",
+    "攻撃が当たる直前に避けると「ジャスト回避」。次の反撃が強くなります。",
+    "緑の反撃チャンスには、ボスの隣からボスの方向へスワイプして斬ります。",
+    "岩のマスは通れません。逃げ道を先に確認しておくと安心です。",
+    "コインの路は危ないマスを通る遠回り。欲張るかどうかは、あなた次第です。",
+    "同じ系統のカードを2・4・6枚そろえると、シナジー効果が付きます。",
+    "一回の反撃で削れるHPには上限があります。守りと回避も大事にしましょう。",
+    "移動が遅い職業ほど、カードをたくさんセットできます。",
+    "職業は52種類。射撃、爆弾、罠など、戦い方もいろいろです。",
+    "装備には「刻印」が付きます。同じ装備をもう一度引くと、入れ替えの候補になります。",
+    "代償のある装備もあります。何を失うか、付ける前に確かめましょう。",
+    "迷路のボスには、壁の間を抜けて近づきます。攻撃はあちこちに降ってきます。",
+    "魔法使いは、マナ結晶を拾うと魔弾を放ちます。",
+    "遊び方は、バトル画面の「？ あそび方」でいつでも復習できます。"
+  ];
+  var tipText = document.getElementById("tip-text");
+  var tipIndex = Math.floor(Math.random() * tips.length);
+  var tipTimer = 0;
+  function showTip() { tipText.textContent = tips[tipIndex]; tipText.classList.remove("fade"); }
+  function nextTip() {
+    tipText.classList.add("fade");
+    setTimeout(function () { tipIndex = (tipIndex + 1) % tips.length; showTip(); }, 250);
+    clearInterval(tipTimer);
+    tipTimer = setInterval(nextTip, 4500);
+  }
+  showTip();
+  tipTimer = setInterval(nextTip, 4500);
+  document.getElementById("tip").addEventListener("click", nextTip);
 
   // アドレスバーの出し入れで高さが変わるので、見えている領域にぴったり合わせる。
   function fit() {
@@ -81,7 +170,7 @@
 
   var config = {
     arguments: [],
-    dataUrl: "Build/352f16d8f51e073d54239f9feb825caf.data",
+    dataUrl: "Build/f4b13488dbacff666ca42cf3b20a1303.data",
     frameworkUrl: "Build/d8d460362440b78dc17caa6eda6d617c.framework.js",
     codeUrl: "Build/5ee7b178957a67494157a2f61e7a55a0.wasm",
     streamingAssetsUrl: "StreamingAssets",
@@ -97,9 +186,15 @@
   script.src = "Build/c91c0269113ad085c1bfbd6b08469768.loader.js";
   script.onload = function () {
     createUnityInstance(canvas, config, function (progress) {
-      barFill.style.width = Math.round(progress * 100) + "%";
+      var percent = Math.round(progress * 100);
+      barFill.style.width = percent + "%";
+      document.getElementById("percent").textContent = percent + "%";
+      // ダウンロードのあとは、数秒かけて起動の準備がある。止まったように見えないように文を変える。
+      if (progress >= 0.9) document.getElementById("status").textContent = "ゲームを準備しています…";
     }).then(function () {
-      loading.style.display = "none";
+      clearInterval(tipTimer);
+      loading.classList.add("done");
+      setTimeout(function () { loading.style.display = "none"; }, 400);
     }).catch(function (message) {
       showError(message);
     });
