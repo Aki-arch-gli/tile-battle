@@ -35,8 +35,8 @@
   }
   #loading.done { opacity: 0; pointer-events: none; }
   #title { text-align: center; box-sizing: border-box; width: min(94vw, 390px); padding: 26px 16px 20px; background: url("UIArt/UI_Loading_TitlePlate.png") center / 100% 100% no-repeat; }
-  #title h1 { margin: 0; font-size: clamp(23px, 7vw, 34px); letter-spacing: .06em; font-weight: 800; color: #f5c982; text-shadow: 0 3px 0 rgba(0,0,0,.5); }
-  #title p { margin: 8px 0 0; font-size: 13px; opacity: .65; letter-spacing: .08em; }
+  #title h1 { margin: 0; font-size: clamp(23px, 7vw, 34px); letter-spacing: .06em; font-weight: 900; color: #ffd77a; text-shadow: 0 0 6px #050a16, 2px 2px 0 #050a16, -1px -1px 0 #050a16; }
+  #title p { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: #fff8ec; letter-spacing: .08em; text-shadow: 0 2px 3px #000; }
   #center { display: flex; flex-direction: column; align-items: center; gap: 16px; }
   #spinner { position: relative; width: 128px; height: 128px; }
   .ring { position: absolute; background-position: center; background-size: contain; background-repeat: no-repeat; box-sizing: border-box; will-change: transform; }
@@ -58,7 +58,7 @@
   #tip-head { font-size: 12px; font-weight: 800; color: #f5c982; letter-spacing: .06em; margin-bottom: 6px; }
   #tip-text { font-size: 14px; line-height: 1.65; transition: opacity .25s ease; }
   #tip-text.fade { opacity: 0; }
-  #hint { font-size: 12px; opacity: .55; text-align: center; }
+  #hint { font-size: 13px; font-weight: 700; color: #e6eef8; text-align: center; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
   #loading.failed .ring { animation-play-state: paused; }
   @media (max-height: 560px) {
     #title { padding: 19px 10px 15px; } #title h1 { font-size: 26px; } #title p { display: none; }
@@ -166,9 +166,9 @@
 
   var config = {
     arguments: [],
-    dataUrl: "Build/a485c7600c79cbe2e244eb6d61875e4c.data.unityweb",
-    frameworkUrl: "Build/4d76e5f732c1032ff430b71b3cb04cb6.framework.js.unityweb",
-    codeUrl: "Build/b0bd3b4e6136dc1f5e4d51f9f1c60040.wasm.unityweb",
+    dataUrl: "Build/69e38b1357c9641013e26c76f6c06a7b.data.unityweb",
+    frameworkUrl: "Build/17a69d08a6cb2f48a350e43846528dc7.framework.js.unityweb",
+    codeUrl: "Build/61e22c2a3d208d239171018935212b38.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "タイルバトル",
@@ -179,7 +179,7 @@
   };
 
   var script = document.createElement("script");
-  script.src = "Build/d876c5a56376abb0c7cbcc177d75d12c.loader.js";
+  script.src = "Build/0a4a73bc7ce69c8e83461966cb153432.loader.js";
   script.onload = function () {
     createUnityInstance(canvas, config, function (progress) {
       var percent = Math.round(progress * 100);
